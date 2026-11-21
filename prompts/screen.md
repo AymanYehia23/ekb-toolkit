@@ -86,6 +86,11 @@ Three rules govern every check:
 
 - **Absence is not refusal.** A posting silent on sponsorship has not refused
   sponsorship. It goes to `missing_information`.
+- **Explicit residency, regional-remote, or language exclusions are hard blockers.**
+  Phrases such as "must be based in <country>", "remote within <region> only",
+  "existing right to work required", or a required spoken language absent from
+  the confirmed profile must be flagged as high-confidence blockers so the
+  candidate does not invest tailoring effort in structurally ineligible roles.
 - **Primary business, not incidental mention.** Judge what the company sells and
   what the role actually builds, not a keyword that appears once.
 - **Say when a check could not run.** A hidden employer, a two-line posting, an

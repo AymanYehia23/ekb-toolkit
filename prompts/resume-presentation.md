@@ -63,9 +63,12 @@ or profile address is hidden behind the human-readable `label` recorded in the
 profile. The address remains available as the hyperlink target without adding
 visual noise to the header.
 
-- `contact` — a linked email uses the recorded `Email` label. A phone number is
-  never linked and always renders as its literal value. Other non-hyperlinked
-  values such as location may also remain literal text.
+- `contact` — a linked email uses the recorded `Email` label by default, OR
+  the literal confirmed email address when `preferences.link_style.email_display`
+  is `address` (or `contact` is `value-with-link`) to ensure ATS plain-text
+  extraction reads the email directly while preserving the `mailto:` hyperlink.
+  A phone number is never linked and always renders as its literal value. Other
+  non-hyperlinked values such as location may also remain literal text.
 - `profile_links` — use the recorded service or purpose label, such as
   `LinkedIn`, `GitHub`, or `Portfolio`. Never expose the raw address as visible
   text. Include every confirmed entry in `profile.links` when hyperlinks are
@@ -187,20 +190,25 @@ misrepresent that inner adjustment as a smaller inter-section gap.
 
 **Header.** Render the confirmed `basics.title` on its own centered line
 immediately below the confirmed name. For targeted resumes, prefer an approved
-job-matched headline; master resumes retain the general professional title.
-Keep the labeled professional email and
+job-matched headline; master resumes use the general professional title or a
+confirmed track title from `profile.professional_title.master_phrasings`.
+Keep the professional email (literal visible address when `email_display: address`
+is configured, or labeled otherwise) and
 profile links, literal phone number, and location together in the contact row
 below the title. When automatic links are on, a recorded header URL is
 mandatory: omitting it is not a fallback for an invalid or missing label. On
 its own centered line immediately below the
-contact row, render `basics.mobility`
-for every master resume and every job whose `target.location_scope` is
-`outside-country`. Use a concise phrasing from the profile relocation entry,
+contact row, render `basics.mobility` whenever `config/resume-policy.json`
+`mobility.required_for` requires it (default: `master` and `outside-country`),
+or when relocation/work-authorization framing helps a specific target role.
+Avoid broadcasting relocation or visa-sponsorship banners on local or general
+master resumes when workspace policy omits `master` from `mobility.required_for`.
+Use a concise phrasing from the profile relocation entry,
 such as `Open to relocation.` Prefer a confirmed destination-specific phrasing
 when available; never create one by copying the job country into the claim.
 This line is plain text, not a hyperlink, and is not repeated in the summary or
-continuation-page header. A missing confirmed relocation phrasing blocks these
-resumes rather than being invented. Add work authorization only when it is
+continuation-page header. A missing confirmed relocation phrasing blocks resumes
+where policy requires `basics.mobility` rather than being invented. Add work authorization only when it is
 relevant to the target and explicitly recorded. Never substitute a previous
 employer's email address. Missing contact categories are validation warnings
 because the renderer cannot invent them.
@@ -225,6 +233,8 @@ architecture, framework, or keyword already visible elsewhere. Prefer a
 stronger second bullet under an existing flagship engagement when it adds a
 distinct delivery, product, platform, integration, release, scale, or outcome
 signal.
+
+**Mentoring and volunteering.** When relevant activities deserve earlier visibility, set `layout.activities_position: after-experience` to place that complete section immediately after Experience. The default preserves the existing section order. Use `layout.activities_heading` to label its supported scope; placement does not turn volunteering into employment or mentoring into team leadership.
 
 **Career breaks.** This section is optional. Render it only when the tailored
 model retained a break because it materially explains the visible timeline or

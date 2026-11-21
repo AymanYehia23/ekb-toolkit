@@ -72,7 +72,10 @@ and limits, including study, independent practice, employment or uncertainty.
 
 Use `capability_interview` for questions and answer material tied to the
 exact skill wording and source. Check the complete résumé aloud for generic phrases, repetitive structures,
-and copied or repeated terms. Keep the candidate's actual technical choices,
+self-undervaluing skill qualifiers, defensive disclaimers, modest counts that weaken positioning,
+and copied or repeated terms. Distinguish demonstrated (repo-verified), explicitly confirmed
+(user-stated), transferable, and in-progress learning capabilities cleanly in private review
+metadata without printing apologetic labels in public Skills prose. Keep the candidate's actual technical choices,
 diagnostic steps and collaboration visible. Compare the selected skills and
 claims with the application interview guide. Note any skill that needs
 preparation or clarification before the interview. Review exact claim wording

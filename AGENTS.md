@@ -21,7 +21,13 @@ During selection and writing, actively seek substantial feature delivery,
 technical decisions, product significance, and distinctive contributions.
 Collaboration and the absence of a metric do not diminish supported work.
 Investigate missing evidence and consider stronger supported wording before
-omitting an accomplishment or adding a qualification.
+omitting an accomplishment or adding a qualification. Before drafting a master
+resume, refreshing bullet banks, or treating a requirement as unsupported,
+check whether the candidate's target repositories contain commits newer than
+the latest curated `analyses[-1].head` or uncurated repositories that add
+material evidence. Keep evidence boundaries, environment caveats, and audit
+notes in private metadata (`limitations`, `quality`, `editorial.json`) rather
+than weakening public resume copy with defensive disclaimers.
 
 Make routine editorial decisions independently. Ask only when an answer
 materially changes participation, eligibility, ownership, or a public claim.

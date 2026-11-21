@@ -134,8 +134,20 @@ Use provisional IDs `<PROJECT>-candidate-NNN`. See `templates/project-record.yam
 
 Meaningful known participation allows `contributed`. A known user Git identity
 with supporting changes may establish that floor. Commit authorship never
-establishes `implemented`, `led`, or sole ownership on its own. Unknown
+establishes `led` or sole ownership on its own. When a single-contributor
+repository (`contributors: 1`) already has explicit user confirmation of
+personal implementation for that project, incremental commits by the same
+verified author on the same repository may carry `implemented` unless evidence
+indicates third-party or unverified generated authorship — do not automatically
+downgrade solo-authored follow-up features to `contributed`. Unknown
 involvement does not block capture: the record stays useful as system context.
+
+Before concluding that an engineering capability is absent during a resume or
+bullet refresh, check whether the target repository has commits beyond the
+latest curated `head` and check for uncurated repositories in the user's
+configured project root. Look explicitly for reusable cross-project module
+ports, end-to-end integration tests, CI/CD contract gates, native platform
+integrations, and architectural refactors that may not appear in older records.
 
 ## 5. Propose context, do not interrogate
 

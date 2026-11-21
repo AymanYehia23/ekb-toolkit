@@ -172,10 +172,18 @@ Rules:
 - recruiter-readable wording before implementation detail. Translate low-level
   exceptions, interceptors, request helpers, widgets, and internal layer names
   into the reliability, product, delivery, or user consequence they establish;
-- direct verbs when involvement supports them;
+- direct verbs when involvement supports them (`Architected`, `Built`,
+  `Implemented`, `Migrated`, `Owned`, `Automated`);
 - scoped contribution wording for meaningful shared participation; name the
   contributed component when the evidence supports that boundary, and use
   feature-level "contributed to" only when it does not;
+- communicate ownership, technical complexity, the engineering decision made,
+  and the concrete result or operational change in direct language;
+- never weaken public bullet prose with excessive defensive disclaimers,
+  debug-environment caveats, or self-undervaluing qualifiers — record those
+  boundaries in `limitations` and the private `<!-- quality: ... -->` comment,
+  or choose clean architectural wording when a raw test-environment figure
+  would undermine credibility;
 - neutral technical results are allowed without a metric: "introduced",
   "consolidated", "replaced", "enabled";
 - confirmed purpose wording such as "to support..." is allowed, but intent is

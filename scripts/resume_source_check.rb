@@ -356,6 +356,23 @@ def check_header_link_labels(visible_items, sources, model, profile, errors)
 
     next if item["url"].to_s.strip.empty?
 
+    email_address_display = source && source["origin"] == "profile" &&
+                            source["profile_type"] == "email" &&
+                            (profile.dig("preferences", "link_style", "email_display").to_s == "address" ||
+                             profile.dig("preferences", "link_style", "contact").to_s == "value-with-link")
+
+    if email_address_display
+      expected_email = source["profile_value"].to_s.strip
+      recorded_url = source["profile_url"].to_s.strip
+      if expected_email.empty? || item["text"] != expected_email
+        errors << "#{item['path']}.text must show the literal confirmed email #{expected_email.inspect}"
+      end
+      if !recorded_url.empty? && normalize_url(item["url"]) != normalize_url(recorded_url)
+        errors << "#{item['path']}.url must use the URL recorded on #{item['source_ref']}"
+      end
+      next
+    end
+
     if address_like_label?(item["text"])
       errors << "#{item['path']}.text exposes an address; use the profile's human-readable label"
     end
@@ -442,6 +459,14 @@ def check_professional_title(model, profile, errors)
   end
   canonical = confirmed["value"].strip
   accepted = [canonical]
+  if model.dig("target", "mode") == "master" && confirmed.key?("master_phrasings")
+    master_phrasings = confirmed.fetch("master_phrasings", [])
+    if master_phrasings.is_a?(Array) && master_phrasings.all? { |value| value.is_a?(String) && !value.strip.empty? }
+      accepted.concat(master_phrasings.map(&:strip))
+    else
+      errors << "profile.professional_title.master_phrasings must be a list of non-empty confirmed strings"
+    end
+  end
   if model.dig("target", "mode") == "job-targeted"
     phrasings = confirmed.fetch("job_targeted_phrasings", [])
     if phrasings.is_a?(Array) && phrasings.all? { |value| value.is_a?(String) && !value.strip.empty? }
@@ -459,6 +484,8 @@ def check_professional_title(model, profile, errors)
   unless accepted.include?(title["text"].to_s.strip)
     errors << if model.dig("target", "mode") == "job-targeted"
       "resume.basics.title must exactly match profile.professional_title or a confirmed job_targeted_phrasing"
+    elsif confirmed.key?("master_phrasings")
+      "resume.basics.title must exactly match profile.professional_title or a confirmed master_phrasing"
     else
       "resume.basics.title must exactly match profile.professional_title"
     end

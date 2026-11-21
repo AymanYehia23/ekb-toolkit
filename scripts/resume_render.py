@@ -153,15 +153,20 @@ def links_enabled(model: dict[str, Any]) -> bool:
     return model["layout"].get("hyperlinks", "auto") != "off"
 
 
-def supporting_sections(model: dict[str, Any]) -> tuple[tuple[str, str], ...]:
-    """Supporting-section keys and their visible headings."""
+def supporting_sections(
+    model: dict[str, Any], position: str = "default"
+) -> tuple[tuple[str, str], ...]:
+    """Supporting sections at their configured position; legacy order is unchanged."""
     activities_heading = str(model["layout"].get("activities_heading", "Activities")).strip()
-    return (
+    early_activities = model["layout"].get("activities_position") == "after-experience"
+    if position == "after-experience":
+        return (("activities", activities_heading),) if early_activities else ()
+    sections = (
         ("education", "Education"),
         ("certifications", "Certificates"),
         ("awards", "Awards"),
-        ("activities", activities_heading),
     )
+    return sections + (() if early_activities else (("activities", activities_heading),))
 
 
 def link_of(model: dict[str, Any], value: dict[str, str] | None) -> str:
@@ -811,6 +816,7 @@ def validate_model(model: dict[str, Any], policy: dict[str, Any] | None = None) 
         "hyperlinks",
         "emphasis",
         "activities_heading",
+        "activities_position",
     }
     if (
         not isinstance(layout, dict)
@@ -829,6 +835,8 @@ def validate_model(model: dict[str, Any], policy: dict[str, Any] | None = None) 
         or len(layout["activities_heading"].strip()) > 40
     ):
         raise ResumeError("layout.activities_heading must be a non-empty string of at most 40 characters")
+    if layout.get("activities_position", "default") not in {"default", "after-experience"}:
+        raise ResumeError("layout.activities_position must be default or after-experience")
     summary_policy = (policy or {}).get("summary", {})
     minimum_override = int(summary_policy.get("minimum_override", 40))
     maximum_override = int(summary_policy.get("maximum_override", 120))
@@ -853,8 +861,12 @@ def validate_model(model: dict[str, Any], policy: dict[str, Any] | None = None) 
     sourced_list(basics["contact"], "basics.contact", 1)
     sourced_list(basics["links"], "basics.links")
     sourced(basics["mobility"], "basics.mobility", nullable=True)
+    mobility_policy = (policy or {}).get("mobility") or {}
+    required_for = mobility_policy.get("required_for")
+    if required_for is None:
+        required_for = ["master", "outside-country"]
     mobility_required = (
-        target["mode"] == "master" or target["location_scope"] == "outside-country"
+        target["mode"] in required_for or target["location_scope"] in required_for
     )
     if mobility_required and basics["mobility"] is None:
         raise ResumeError(
@@ -1310,6 +1322,16 @@ def resume_lines(model: dict[str, Any]) -> list[str]:
             lines.extend(f"      • {text_of(item)}" for item in engagement["bullets"])
         if role_bullets_after:
             lines.extend(f"• {text_of(item)}" for item in entry["bullets"])
+    def add_supporting(position: str) -> None:
+        for key, heading in supporting_sections(model, position):
+            if model.get(key):
+                lines.append(heading.upper())
+                for entry in model[key]:
+                    main = " | ".join(part for part in (text_of(entry["primary"]), text_of(entry["secondary"]), text_of(entry["date"])) if part)
+                    lines.append(main)
+                    lines.extend(text_of(item) for item in entry["details"])
+    add_supporting("after-experience")
+
     if model.get("projects"):
         lines.append("FREELANCE PROJECTS")
         for entry in model["projects"]:
@@ -1333,13 +1355,8 @@ def resume_lines(model: dict[str, Any]) -> list[str]:
     if model.get("languages"):
         lines.append("LANGUAGES")
         lines.append(", ".join(text_of(item) for item in model["languages"]))
-    for key, heading in supporting_sections(model):
-        if model.get(key):
-            lines.append(heading.upper())
-            for entry in model[key]:
-                main = " | ".join(part for part in (text_of(entry["primary"]), text_of(entry["secondary"]), text_of(entry["date"])) if part)
-                lines.append(main)
-                lines.extend(text_of(item) for item in entry["details"])
+    add_supporting("default")
+
     if model.get("hobbies"):
         lines.append("INTERESTS")
         lines.append(", ".join(text_of(item) for item in model["hobbies"]))
@@ -1821,6 +1838,71 @@ def render_docx(model: dict[str, Any], policy: dict[str, Any], output: Path) -> 
         if role_bullets_after:
             add_role_bullets()
 
+    def add_supporting(position: str) -> None:
+        for key, heading_label in supporting_sections(model, position):
+            if not model.get(key):
+                continue
+            add_docx_section_heading(document, heading_label, policy)
+            if key == "activities":
+                # Keep the gap before Volunteering identical to every other
+                # section. Compact only the heading-to-entry interior so Word and
+                # LibreOffice do not push the complete volunteer block to page 2.
+                activity_heading = document.paragraphs[-1]
+                activity_heading.paragraph_format.space_before = Pt(
+                    policy["spacing_pt"]["section_before"]
+                )
+                activity_heading.paragraph_format.space_after = Pt(1)
+            for entry in model[key]:
+                paragraph = document.add_paragraph()
+                paragraph.paragraph_format.keep_with_next = bool(entry["details"])
+                paragraph.paragraph_format.space_before = Pt(
+                    0
+                    if key == "activities"
+                    else policy["spacing_pt"].get("supporting_entry_before", 0)
+                )
+                paragraph.paragraph_format.space_after = Pt(
+                    0
+                    if key == "activities"
+                    else policy["spacing_pt"].get("paragraph_after", 0)
+                )
+                primary_url = link_of(model, entry["primary"])
+                if primary_url:
+                    add_docx_hyperlink(
+                        paragraph,
+                        text_of(entry["primary"]),
+                        primary_url,
+                        policy["fonts"]["primary"],
+                        policy["sizes_pt"]["body"],
+                        bold=True,
+                        color=hyperlink_color,
+                        underline=hyperlink_underline,
+                    )
+                else:
+                    set_run_font(paragraph.add_run(text_of(entry["primary"])), policy["fonts"]["primary"], policy["sizes_pt"]["body"], bold=True)
+                tail = " | ".join(part for part in (text_of(entry["secondary"]), text_of(entry["date"])) if part)
+                if tail:
+                    paragraph.add_run(f" | {tail}")
+                for detail in entry["details"]:
+                    detail_paragraph = document.add_paragraph(
+                        style="List Bullet" if key == "activities" else None
+                    )
+                    if key == "activities":
+                        detail_paragraph.paragraph_format.left_indent = Pt(
+                            bullets["text_indent_pt"]
+                        )
+                        detail_paragraph.paragraph_format.first_line_indent = Pt(
+                            -bullets["hanging_pt"]
+                        )
+                    detail_paragraph.paragraph_format.space_after = Pt(
+                        policy["spacing_pt"].get(
+                            "bullet_after" if key == "activities" else "paragraph_after",
+                            0,
+                        )
+                    )
+                    add_docx_sourced_runs(detail_paragraph, model, detail, policy)
+
+    add_supporting("after-experience")
+
     if model.get("projects"):
         emphasizer.enter("Freelance Projects")
         if model["layout"].get("page_break_before") == "selected-projects":
@@ -1870,15 +1952,22 @@ def render_docx(model: dict[str, Any], policy: dict[str, Any], output: Path) -> 
     if model.get("career_breaks"):
         add_docx_section_heading(document, "Career Breaks", policy)
         for entry in model["career_breaks"]:
-            heading = document.add_paragraph()
-            heading.paragraph_format.keep_with_next = True
-            heading.paragraph_format.space_after = Pt(0)
-            set_run_font(heading.add_run(text_of(entry["label"])), policy["fonts"]["primary"], policy["sizes_pt"]["body"], bold=True)
-            meta = document.add_paragraph(f"{text_of(entry['start'])} - {text_of(entry['end'])}")
-            meta.paragraph_format.keep_with_next = True
-            meta.paragraph_format.space_after = Pt(1)
-            for detail in entry["details"]:
-                document.add_paragraph(text_of(detail))
+            dates = f"{text_of(entry['start'])} - {text_of(entry['end'])}"
+            if entry["details"]:
+                heading = document.add_paragraph()
+                heading.paragraph_format.keep_with_next = True
+                heading.paragraph_format.space_after = Pt(0)
+                set_run_font(heading.add_run(text_of(entry["label"])), policy["fonts"]["primary"], policy["sizes_pt"]["body"], bold=True)
+                meta = document.add_paragraph(dates)
+                meta.paragraph_format.keep_with_next = True
+                meta.paragraph_format.space_after = Pt(1)
+                for detail in entry["details"]:
+                    document.add_paragraph(text_of(detail))
+            else:
+                heading = document.add_paragraph()
+                heading.paragraph_format.space_after = Pt(policy["spacing_pt"].get("paragraph_after", 2))
+                set_run_font(heading.add_run(text_of(entry["label"])), policy["fonts"]["primary"], policy["sizes_pt"]["body"], bold=True)
+                set_run_font(heading.add_run(f" | {dates}"), policy["fonts"]["primary"], policy["sizes_pt"]["body"])
 
     if model["skills"]:
         emphasizer.enter("Skills")
@@ -1901,67 +1990,7 @@ def render_docx(model: dict[str, Any], policy: dict[str, Any], output: Path) -> 
         add_docx_section_heading(document, "Languages", policy)
         document.add_paragraph(", ".join(text_of(item) for item in model["languages"]))
 
-    for key, heading_label in supporting_sections(model):
-        if not model.get(key):
-            continue
-        add_docx_section_heading(document, heading_label, policy)
-        if key == "activities":
-            # Keep the gap before Volunteering identical to every other
-            # section. Compact only the heading-to-entry interior so Word and
-            # LibreOffice do not push the complete volunteer block to page 2.
-            activity_heading = document.paragraphs[-1]
-            activity_heading.paragraph_format.space_before = Pt(
-                policy["spacing_pt"]["section_before"]
-            )
-            activity_heading.paragraph_format.space_after = Pt(1)
-        for entry in model[key]:
-            paragraph = document.add_paragraph()
-            paragraph.paragraph_format.keep_with_next = bool(entry["details"])
-            paragraph.paragraph_format.space_before = Pt(
-                0
-                if key == "activities"
-                else policy["spacing_pt"].get("supporting_entry_before", 0)
-            )
-            paragraph.paragraph_format.space_after = Pt(
-                0
-                if key == "activities"
-                else policy["spacing_pt"].get("paragraph_after", 0)
-            )
-            primary_url = link_of(model, entry["primary"])
-            if primary_url:
-                add_docx_hyperlink(
-                    paragraph,
-                    text_of(entry["primary"]),
-                    primary_url,
-                    policy["fonts"]["primary"],
-                    policy["sizes_pt"]["body"],
-                    bold=True,
-                    color=hyperlink_color,
-                    underline=hyperlink_underline,
-                )
-            else:
-                set_run_font(paragraph.add_run(text_of(entry["primary"])), policy["fonts"]["primary"], policy["sizes_pt"]["body"], bold=True)
-            tail = " | ".join(part for part in (text_of(entry["secondary"]), text_of(entry["date"])) if part)
-            if tail:
-                paragraph.add_run(f" | {tail}")
-            for detail in entry["details"]:
-                detail_paragraph = document.add_paragraph(
-                    style="List Bullet" if key == "activities" else None
-                )
-                if key == "activities":
-                    detail_paragraph.paragraph_format.left_indent = Pt(
-                        bullets["text_indent_pt"]
-                    )
-                    detail_paragraph.paragraph_format.first_line_indent = Pt(
-                        -bullets["hanging_pt"]
-                    )
-                detail_paragraph.paragraph_format.space_after = Pt(
-                    policy["spacing_pt"].get(
-                        "bullet_after" if key == "activities" else "paragraph_after",
-                        0,
-                    )
-                )
-                add_docx_sourced_runs(detail_paragraph, model, detail, policy)
+    add_supporting("default")
 
     if model.get("hobbies"):
         add_docx_section_heading(document, "Interests", policy)
@@ -2188,6 +2217,42 @@ def render_pdf(
         if role_bullets_after:
             story.append(bullets)
 
+    def add_supporting(position: str) -> None:
+        for key, heading_label in supporting_sections(model, position):
+            if not model.get(key):
+                continue
+            story.extend(section(heading_label))
+            for entry in model[key]:
+                tail = " | ".join(part for part in (text_of(entry["secondary"]), text_of(entry["date"])) if part)
+                main = f"<b>{linked(entry['primary'])}</b>"
+                if tail:
+                    main += f" | {pdf_text_markup(tail)}"
+                supporting_style = styles["body"].clone("supportingEntry")
+                supporting_style.spaceBefore = policy["spacing_pt"].get("supporting_entry_before", 0)
+                flowables: list[Any] = [safe_paragraph(main, supporting_style)]
+                if key == "activities" and entry["details"]:
+                    flowables.append(
+                        ListFlowable(
+                            [ListItem(safe_paragraph(linked(item), styles["body"])) for item in entry["details"]],
+                            bulletType="bullet",
+                            start="circle",
+                            leftIndent=bullet_tokens["text_indent_pt"],
+                            bulletDedent=bullet_tokens["hanging_pt"],
+                            bulletFontName=font,
+                            bulletFontSize=bullet_tokens["marker_font_size_pt"],
+                            bulletOffsetY=bullet_tokens["marker_vertical_offset_pt"],
+                            spaceAfter=2,
+                        )
+                    )
+                else:
+                    flowables.extend(
+                        safe_paragraph(linked(item), styles["body"])
+                        for item in entry["details"]
+                    )
+                story.append(KeepTogether(flowables))
+
+    add_supporting("after-experience")
+
     if model.get("projects"):
         emphasizer.enter("Freelance Projects")
         if model["layout"].get("page_break_before") == "selected-projects":
@@ -2224,11 +2289,20 @@ def render_pdf(
     if model.get("career_breaks"):
         story.extend(section("Career Breaks"))
         for entry in model["career_breaks"]:
-            story.extend([
-                safe_paragraph(f"<b>{pdf_text_markup(text_of(entry['label']))}</b>", styles["entry"]),
-                paragraph(f"{text_of(entry['start'])} - {text_of(entry['end'])}", "meta"),
-            ])
-            story.extend(paragraph(text_of(item)) for item in entry["details"])
+            dates = f"{text_of(entry['start'])} - {text_of(entry['end'])}"
+            if entry["details"]:
+                story.extend([
+                    safe_paragraph(f"<b>{pdf_text_markup(text_of(entry['label']))}</b>", styles["entry"]),
+                    paragraph(dates, "meta"),
+                ])
+                story.extend(paragraph(text_of(item)) for item in entry["details"])
+            else:
+                story.append(
+                    safe_paragraph(
+                        f"<b>{pdf_text_markup(text_of(entry['label']))}</b> | {pdf_text_markup(dates)}",
+                        styles["body"],
+                    )
+                )
 
     if model["skills"]:
         emphasizer.enter("Skills")
@@ -2245,38 +2319,7 @@ def render_pdf(
         story.extend(section("Languages"))
         story.append(paragraph(", ".join(text_of(item) for item in model["languages"])))
 
-    for key, heading_label in supporting_sections(model):
-        if not model.get(key):
-            continue
-        story.extend(section(heading_label))
-        for entry in model[key]:
-            tail = " | ".join(part for part in (text_of(entry["secondary"]), text_of(entry["date"])) if part)
-            main = f"<b>{linked(entry['primary'])}</b>"
-            if tail:
-                main += f" | {pdf_text_markup(tail)}"
-            supporting_style = styles["body"].clone("supportingEntry")
-            supporting_style.spaceBefore = policy["spacing_pt"].get("supporting_entry_before", 0)
-            flowables: list[Any] = [safe_paragraph(main, supporting_style)]
-            if key == "activities" and entry["details"]:
-                flowables.append(
-                    ListFlowable(
-                        [ListItem(safe_paragraph(linked(item), styles["body"])) for item in entry["details"]],
-                        bulletType="bullet",
-                        start="circle",
-                        leftIndent=bullet_tokens["text_indent_pt"],
-                        bulletDedent=bullet_tokens["hanging_pt"],
-                        bulletFontName=font,
-                        bulletFontSize=bullet_tokens["marker_font_size_pt"],
-                        bulletOffsetY=bullet_tokens["marker_vertical_offset_pt"],
-                        spaceAfter=2,
-                    )
-                )
-            else:
-                flowables.extend(
-                    safe_paragraph(linked(item), styles["body"])
-                    for item in entry["details"]
-                )
-            story.append(KeepTogether(flowables))
+    add_supporting("default")
 
     if model.get("hobbies"):
         story.extend(section("Interests"))

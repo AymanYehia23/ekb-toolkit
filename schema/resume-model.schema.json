@@ -166,6 +166,11 @@
           "minLength": 1,
           "maxLength": 40,
           "description": "Optional visible heading for the generic activities data. Use Volunteering when the entries are volunteer roles."
+        },
+        "activities_position": {
+          "enum": ["default", "after-experience"],
+          "default": "default",
+          "description": "Optional activities placement. after-experience puts the complete section immediately after Experience; default preserves the existing supporting-section order."
         }
       }
     },
