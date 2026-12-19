@@ -78,14 +78,29 @@ them; otherwise store only the selected venue artifact.
 
 The opening sentence states the confirmed professional identity and years once.
 Every later sentence must add a distinct signal; never restate that identity as
-a framework-specific title such as `Flutter engineer specializing in...`. The
-first two sentences should establish a technical thesis, not a keyword
-inventory. Name a technology when it changes the reader's understanding of the
-engineer's specialization. Group the rest as architecture, integration,
-performance, delivery, or another supported engineering capability.
+a framework-specific title such as `Framework engineer specializing in...`. The
+first two sentences should establish a domain-anchored engineering thesis, not a
+technology inventory. **Keep Skills-section keywords out of resume summary
+prose**: omit programming languages, frameworks, libraries, state-management
+packages, databases, CI/CD tools, cloud/analytics SDKs, architectural buzzwords,
+and platform/store names from the summary so the headline, Skills, and
+Experience carry the stack cleanly without duplication.
 
-Prefer product, delivery, performance, reliability, and domain language over
-internal architecture labels in a general resume summary. Avoid audience labels
+**Equally, never over-correct into generic soft-skill filler.** Removing tool
+names must never turn the summary into unprovable self-praise that could
+describe any developer (for example, `building new applications and improving
+existing systems`, `spots risks early`, or `decides when to extend existing code
+and when to simplify`). Show seniority by **scope, not adjectives**: anchor the
+summary in the candidate's problem domain (such as multi-client enterprise/B2B
+systems or greenfield and modernized live consumer products), concrete
+cross-project engineering scope (reusable foundations, dependable server-backed
+workflows, live modernization, cross-functional design/engineering
+collaboration, regression safety), and end-to-end delivery through release and
+production support. Aim for three to four balanced rendered lines with no 1-3
+word orphan widow line and consistent punctuation.
+
+Prefer product, delivery, reliability, and domain-scope language over internal
+architecture labels or stack lists in a resume summary. Avoid audience labels
 such as `customer-facing` when a concrete workflow or product statement is
 clearer. Do not copy low-level platform integration terms into the summary just
 because they are accurate; Skills and Experience can carry them.

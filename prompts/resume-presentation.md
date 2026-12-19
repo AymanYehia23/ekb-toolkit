@@ -153,13 +153,20 @@ Writing should be concise and sound like an experienced engineer:
 ## 4. Length and structure budgets
 
 **Summary.** Three to five complete sentences with a 90-word ceiling in every
-market. Cover the supported professional identity, relevant experience and
-expertise, career direction, and work-authorization context only when applicable
-and confirmed. Relocation belongs in the dedicated header line below, so do not
-repeat it in the summary. In a job-targeted resume, the opening identity must
-retain the exact confirmed profile title; append the target specialization after
-it instead of replacing it with a framework-first label. Never pad a sentence or
-invent context to reach three. Do not repeat the identity in a later sentence.
+market, aiming for three to four balanced rendered lines with no 1-3 word
+orphan widow line and consistent Oxford-comma punctuation. Cover the supported
+professional identity, domain/problem space, concrete engineering scope,
+ownership arc, and work-authorization context only when applicable and
+confirmed. Keep Skills-section keywords (programming languages, frameworks,
+libraries, packages, databases, CI/CD tools, SDKs, architectural labels, and
+store/platform names) out of Summary prose so Skills and Experience carry the
+stack cleanly without repetition, while avoiding vague soft-skill filler that
+strips away domain identity and seniority signal. Relocation belongs in the
+dedicated header line below, so do not repeat it in the summary. In a
+job-targeted resume, the opening identity must retain the exact confirmed
+profile title; append the target specialization only when required and without
+turning the summary into a stack list. Never pad a sentence or invent context
+to reach three. Do not repeat the identity in a later sentence.
 Set `layout.summary_word_limit` between 40 and 120 for a one-document
 override without changing market or page size; the three-to-five-sentence rule
 still applies. What the summary should SAY is in `prompts/resume.md`.

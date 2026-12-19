@@ -72,6 +72,7 @@ and limits, including study, independent practice, employment or uncertainty.
 
 Use `capability_interview` for questions and answer material tied to the
 exact skill wording and source. Check the complete résumé aloud for generic phrases, repetitive structures,
+Skills-section keywords stuffed into the Summary, over-corrected generic soft-skill Summaries that drop domain identity and concrete engineering scope, short 1-3 word orphan widow lines in the Summary, watered-down technical mechanisms or redundant employer qualifiers in Experience bullets, bare generic practice labels dumped into Skills (such as standalone `Code Review` instead of concrete review scope in Experience),
 self-undervaluing skill qualifiers, defensive disclaimers, modest counts that weaken positioning,
 and copied or repeated terms. Distinguish demonstrated (repo-verified), explicitly confirmed
 (user-stated), transferable, and in-progress learning capabilities cleanly in private review

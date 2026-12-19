@@ -387,17 +387,39 @@ alternatives.
 The first sentence must state the exact confirmed professional identity and the
 conservative years figure once. Every later sentence must add a different
 career-level signal; never introduce a second framework-specific identity such
-as `Flutter engineer specializing in...` after already saying `Mobile Software
-Engineer`. The first two sentences must communicate a technical thesis rather
-than a technology inventory. Avoid audience labels such as `customer-facing`
-and internal integration terminology in a general summary when a concrete
-product, delivery, performance, or domain statement communicates more. If
-confirmed client activity is included, translate it
-into its supported engineering meaning: understanding operational context,
-refining requirements or feature decisions, translating needs into technical
-work, and carrying the result through delivery. Do not preserve a weak list of
-meetings and demos, and do not invent a commercial result or formal product
-title.
+as `Framework engineer specializing in...` after already stating the confirmed
+professional title. **Keep Skills-section keywords out of the Summary**: omit
+programming languages, frameworks, libraries, state-management packages,
+databases, CI/CD services, cloud/analytics SDKs, architectural buzzwords, and
+platform/store names from Summary prose so the headline, Skills, and Experience
+carry the technical stack cleanly without duplication. **Equally, never
+over-correct into generic soft-skill filler**: reject vague self-assertions
+that could describe any developer (such as `building new applications and
+improving existing systems`, `spots risks early`, or `decides when to extend
+existing code and when to simplify`). Show seniority through domain-anchored
+engineering scope (for example, building reusable multi-client foundations,
+turning complex operational requirements into dependable server-backed
+workflows, shipping greenfield products and modernizing live applications,
+collaborating across design and engineering, and owning architecture decisions,
+regression safety, release delivery, and production support). Keep distinct
+master tracks (such as enterprise/B2B vs. product/consumer) visibly
+differentiated in Summary framing rather than collapsing them into
+interchangeable prose. Avoid audience labels such as `customer-facing` and
+internal integration terminology when a concrete product, delivery,
+reliability, or domain statement communicates more. If confirmed client
+activity is included, translate it into its supported engineering meaning:
+understanding operational context, refining requirements or feature decisions,
+translating needs into technical work, and carrying the result through delivery.
+Do not preserve a weak list of meetings and demos, and do not invent a
+commercial result or formal product title.
+
+In Professional Experience and Skills, preserve concrete technical mechanisms
+and real engineering practices rather than diluting them: keep specific
+mechanisms in Experience bullets instead of vague plain-English paraphrases,
+omit redundant employer qualifiers when nested under that employer, and keep
+concrete team/quality practices (such as scoped code-review responsibilities)
+inside Experience rather than dumping bare generic practice labels (such as
+standalone `Code Review`) into Skills.
 
 Write three to five complete sentences within the presentation policy's 90-word
 ceiling. Use separate sourced items when sentences rely on different records so
